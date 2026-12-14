@@ -30,7 +30,7 @@ I organized the project around those questions. The result is an inventory, a de
 
 ## Following the connection
 
-The two computers have different roles. NASBRE provides the shared connection. LIMITLESS depends on that connection as part of a larger environment that also includes services with persistent data. A change on one machine can therefore present as a symptom on the other. The documentation separates what belongs to each host from what can only be checked by looking at the pair.
+A shared connection spans two systems. A change on one side can affect what a user sees on the other. I organized the notes around three questions. What can each system do on its own? What depends on the connection between them? Which checks need both systems running at the same time?
 
 Consider a reader investigating a failed application request on the second computer. The first useful distinction is between reaching the local network, reaching an external destination, resolving a name and receiving the expected application response. Those observations answer different questions. A service can remain unavailable after connectivity returns. An application can also respond locally while the shared route still needs attention.
 
@@ -38,11 +38,11 @@ The topology notes give the reader a way to place those observations in context.
 
 ### A setting can have more than one source
 
-A running Linux system exposes the state that components have assembled together. A desktop network manager, container runtime and other networking services can all contribute to that state. An inspection of the combined result can establish what was present at the time. It may still leave the origin of an individual entry unresolved.
+A running Linux system exposes the state that components have assembled together. Network management tools and operating system defaults can all contribute to that state. An inspection of the combined result can establish what was present at the time. It may still leave the origin of an individual entry unresolved.
 
 This matters when preparing for a rebuild. Saving the final appearance of a network configuration captures a useful reference for comparison. It does not tell a future maintainer which component should own each setting after a restart. If a service ordinarily generates an entry, treating that entry as an independent permanent setting can create a disagreement between the service and the restored configuration.
 
-The project distinguishes a record of an observed value from a verified source that could reproduce it. The sharing profile is a good example. The inspection identified its relevant behavior, but the underlying profile file was unavailable in the staged material. That leaves enough information to explain the intended role of the profile while keeping exact restoration an open question.
+The project distinguishes an observed value from the source that reproduces it. For example, a network setting may come from a saved preference or a temporary adjustment. Both can produce the same result during a test. A maintainer preparing a rebuild needs to know which setting will take effect after a restart and where to verify it.
 
 ## Reading the evidence
 
@@ -65,25 +65,25 @@ For that reason, a reader should be able to distinguish the date and scope of a 
 
 There is a meaningful difference between observing that a filesystem was absent from the mounted set and proving that no such filesystem exists anywhere on the machine. The first statement describes the inspection. The second requires a broader investigation. One of the storage observations in this project has exactly that limitation.
 
-The distinction applies to application incidents as well. A service may have restarted, and an operator may suspect a cause, while the relevant journal remains unavailable. The event and the explanation deserve different treatment. The project records the unresolved cause rather than allowing a plausible account to become an instruction for the next person.
+The distinction applies to application incidents as well. A service may have restarted, and an operator may suspect a cause, while the relevant journal remains unavailable. The event and the explanation deserve different treatment. A reviewer can record the event and mark the explanation as a hypothesis until there is evidence to support it.
 
 ## What the host inventories can support
 
-### NASBRE and the desktop environment
+### Software and startup behavior
 
-The NASBRE records include installed packages and enabled units. They provide a starting point for identifying software responsibilities on the desktop. A package list can establish that a particular utility was available. An enabled unit can indicate that the system was configured to start a service under the relevant conditions.
+A software inventory helps a maintainer identify which tools support a particular task. A list of startup entries answers a different question about when those tools should become available. Reading the two together gives the reviewer a starting point for deciding what to check during a rebuild.
 
-Neither fact establishes a fully reproducible installation. Some locally installed packages have incomplete provenance. A package name alone may leave open which build was used, where it came from and whether its dependencies are still available. This is why the documentation treats the inventory as a reference for selection and review. Calling it a package lock would promise more precision than the available records provide.
+Consider two packages with the same name. They might come from different sources or include different build options. Recording the version, origin and relevant options helps a future maintainer decide whether a replacement provides the behavior the application needs.
 
 The same caution applies to startup and storage. The proposed reconstruction depends on the actual layout of the target installation. A record of the previous boot environment cannot determine the correct layout of a replacement disk. The plan keeps those machine-specific decisions separate from the description of how internet sharing worked.
 
-### LIMITLESS and application dependencies
+### Application dependencies
 
-The evidence on LIMITLESS is less complete in some areas. A comparable current package and service inventory is missing. There are also differences between recorded container configuration and the effective runtime state. The project leaves the intended configuration unresolved where the available records cannot establish which version should survive a rebuild.
+The same approach works for applications. A maintainer can start with the behavior a user expects, identify the components responsible for it and choose a test that exercises those components together. This helps explain why a particular dependency belongs in a recovery plan.
 
-A service definition might describe an image using a variable whose value was supplied elsewhere. A separate inventory might describe the image observed in a running container. Even when the names look related, a reviewer still needs evidence that the definition resolves to the recorded build. A locally built image adds another question about the source material and build process needed to reproduce it.
+For example, imagine a document viewer that opens plain text and formatted reports. A launch test would establish that the interface loads. Opening a sample report would also exercise the fonts and rendering libraries. A reviewer could then compare the output against a reference and identify which parts of the application need further attention.
 
-These differences are important because recreating a service and restoring its contents are distinct tasks. A fresh application can start successfully with an empty database. Its process may respond to a health check while the information its users depend on remains missing. The recovery plan therefore treats application data, persistent volumes and configuration records as separate responsibilities.
+A useful recovery plan also distinguishes application availability from access to previous work. An application may open successfully with an empty workspace. Asking it to retrieve a known sample document gives the reviewer a separate test for the information a user expects to find.
 
 ## Preparing a reviewable archive
 
@@ -97,7 +97,7 @@ The verification script reads an explicit list of approved paths and checks that
 
 Both directions matter. Imagine that a maintainer accidentally leaves a second version of a configuration template next to the approved one. A check that only looks for required files would succeed. A future reader would then have to decide which version to trust. Comparing the whole set catches the ambiguity while the person preparing the change still has the context to resolve it.
 
-The reviewed inventory contains thirty files. Twenty-nine have entries in the checksum manifest. The remaining file is the manifest itself. Including its own digest would change its contents during the attempt to describe them. The verifier checks the expected coverage separately, so omitting a different file would still produce a mismatch.
+The checksum manifest covers the files under review and excludes itself. Recording a digest inside the file that produced it would change the contents used to calculate that digest. A reviewer can keep a separate trusted copy of the manifest for comparison.
 
 ### Checking content and syntax
 
@@ -113,7 +113,7 @@ The reconstruction plan is organized around dependencies. Its purpose is to help
 
 ### 1. Establish a trustworthy baseline
 
-The first phase concerns the operating system, boot environment, storage layout and package sources. The reviewer would compare the replacement environment with the known records and identify differences that affect later steps. Unresolved package origins and gaps in the service inventory belong here because they may change how the same configuration is interpreted.
+The first phase concerns the operating system, boot environment, storage layout and package sources. The reviewer would compare the replacement environment with the known records and identify differences that affect later steps. Checking software versions early helps explain why the same settings can produce different results across installations.
 
 A successful boot would answer one narrow question about the machine. It would leave open whether expected storage is available, whether the required software is present and whether each service has the configuration and data it expects. Recording those outcomes separately gives later troubleshooting a more useful starting point.
 
@@ -125,7 +125,7 @@ A useful test record would distinguish the initial result from the result after 
 
 ### 3. Validate applications and persistent data
 
-Application checks belong after the connectivity questions have been isolated. The plan calls for reviewing the intended configuration, the available application builds and the independent data backups. The unresolved differences in the container records need explicit decisions before a reviewer could claim that the rebuilt services represent the previous environment.
+Application checks belong after the connectivity questions have been isolated. The plan calls for reviewing the intended configuration, the available application builds and the independent data backups. The reviewer can then compare a representative task with its expected outcome and record any behavior that needs further investigation.
 
 For a data-bearing service, the useful outcome includes access to expected records. A process starting and an application reading its previous data are two different milestones. Both matter to the person who depends on that application. The project identifies this distinction but contains no completed end-to-end restoration exercise.
 
@@ -133,7 +133,7 @@ For a data-bearing service, the useful outcome includes access to expected recor
 
 An ordinary connectivity check observes a working path under normal conditions. Failover asks what happens when that path becomes unavailable and what happens when it returns. Those questions require a controlled exercise with an agreed environment and a way to observe the dependent applications throughout the transition.
 
-The audit did not perform that exercise. In particular, the presence of a second possible route cannot establish how long a transition would take or whether existing sessions would survive it. Those outcomes remain unknown until they are measured in an authorized test environment.
+Failover remains a proposed exercise. A meaningful test would measure the interruption from the user's perspective and record whether an ongoing task could resume. Timing and session continuity would each need their own observations before a reviewer could draw a conclusion.
 
 ### 5. Record what the exercise actually recovered
 
@@ -143,10 +143,10 @@ For persistent data, the note should name the kind of record that was checked an
 
 ## What a future revision should add
 
-The most valuable additions would be evidence that resolves the outstanding differences. Examples include a verified source for the sharing profile, a current inventory for the second host, a decision about the intended container configuration and a separately tested recovery record for persistent data.
+A future revision could include a reusable test record for each stage of recovery. A short example using fictional systems and sample data would show how to document the starting conditions, repeat a check and compare its outcome with an earlier observation.
 
 For every proposed test, the next reviewer should be able to identify what was expected, what actually happened and which evidence supports the conclusion. A failed test can improve the documentation as much as a successful one when it exposes a dependency that had previously gone unrecorded.
 
-This public page describes the reasoning behind the work. Machine-specific configuration, operational records and sensitive material stay outside the showcase. The private documentation itself remains a partial recovery reference. Preparing and checking that reference did not establish that either machine could be restored from it.
+This overview covers the documentation method and the proposed checks. The project provides a reference for planning a recovery. Demonstrating a complete restoration would require a separate exercise with recorded results.
 
 **Format** · Markdown, shell scripts, configuration templates and checksum manifests.
