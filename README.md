@@ -1,21 +1,21 @@
 [Portfolio](https://github.com/osirisnasbre)  /  [Systems](https://github.com/users/osirisnasbre/projects/7)
 
-# NASBRE and LIMITLESS Network Sharing
+# NASBRE & LIMITLESS — Network Sharing
 
-**Technology** · Shell, Markdown and configuration templates
+A technical record of internet sharing between two Linux computers. The goal is to identify which parts of the setup can be reconstructed from evidence and which still require validation.
 
-## Overview
+## Reading the evidence
 
-This documentation project gives maintainers a way to assess what they know about a shared environment. A reader can distinguish confirmed observations from historical notes and see which questions still need investigation. The central question is how to restore internet sharing between two computers after a configuration change.
+| Evidence | How it is used |
+| --- | --- |
+| Observed configuration | Documents the state recorded during inspection |
+| Historical notes | Explains earlier choices and highlights conflicting records |
+| Open questions | Identifies what a maintainer must confirm before recovery |
 
-## Design challenge
+The project separates topology notes, configuration templates, staging checks and a proposed reconstruction sequence. A staging check can confirm that expected files are present. It cannot establish whether the connection will work after restoration.
 
-Older records can look just as convincing as recent evidence. When the two disagree, choosing one without verification can turn an assumption into a misleading instruction. The documentation preserves unresolved differences and marks recovery procedures that have yet to be tested.
+> **Recovery status**
+>
+> Full restoration remains untested. The documentation is incomplete and should not be treated as a verified backup.
 
-## Why there is no download
-
-The full notes contain machine-specific network settings and private infrastructure details. Recovery remains unverified, and a downloadable archive could easily be mistaken for a usable backup.
-
----
-
-**Project showcase** · This repository contains only the project description. The source and release files are private.
+**Format** · Markdown, shell scripts and configuration templates
