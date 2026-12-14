@@ -19,6 +19,7 @@ I organized the project around those questions. The result is an inventory, a de
 <details>
 <summary><strong>Contents</strong></summary>
 
+1. [Technical stack](#technical-stack)
 1. [Following the connection](#following-the-connection)
 1. [Reading the evidence](#reading-the-evidence)
 1. [What the host inventories can support](#what-the-host-inventories-can-support)
@@ -27,6 +28,15 @@ I organized the project around those questions. The result is an inventory, a de
 1. [What a future revision should add](#what-a-future-revision-should-add)
 
 </details>
+
+## Technical stack
+
+| Technology | Role in this project |
+| --- | --- |
+| Markdown | The recovery guide separates observations, proposed steps and criteria for deciding whether a test passed. |
+| Bash and SHA-256 | The verification script checks the staged package against a manifest. A changed file can be detected even when its name stays the same. |
+| Python 3 | The verifier uses pathlib to compare file lists and the standard JSON parser to catch malformed records. |
+| CSV, TSV and JSON | Tabular inventories make individual entries easy to compare. Structured records preserve relationships that would be awkward to flatten into a spreadsheet. |
 
 ## Following the connection
 
