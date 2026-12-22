@@ -40,6 +40,18 @@ I organized the project around those questions. The result is an inventory, a de
 
 ## Following the connection
 
+```mermaid
+flowchart LR
+    accTitle: How the two Linux hosts share a connection
+    accDescr: The client depends on the sharing host for the documented route to the internet. Each host has its own evidence and checks.
+    C["Client"] -->|Local link| S["Sharing host"]
+    S -->|Upstream link| I["Internet"]
+    C -.-> D["Check the selected route"]
+    S -.-> F["Check forwarding"]
+```
+
+The solid arrows trace a request from the client. The dotted arrows mark two checks a maintainer can perform independently. A successful request from the sharing host alone leaves the client’s route untested.
+
 A shared connection spans two systems. A change on one side can affect what a user sees on the other. I organized the notes around three questions. What can each system do on its own? What depends on the connection between them? Which checks need both systems running at the same time?
 
 Consider a reader investigating a failed application request on the second computer. The first useful distinction is between reaching the local network, reaching an external destination, resolving a name and receiving the expected application response. Those observations answer different questions. A service can remain unavailable after connectivity returns. An application can also respond locally while the shared route still needs attention.
@@ -100,6 +112,20 @@ A useful recovery plan also distinguishes application availability from access t
 The documentation was assembled in an isolated staging area. This kept decisions about what belonged in the review package separate from changes to the running computers. The work could proceed without restarting services, replacing live settings or performing a failover exercise.
 
 The staging area contains a deliberately selected inventory of documents, templates and checks. The selection makes it possible to ask a clear question about the contents of a proposed revision. Does this revision contain exactly the files that were reviewed, with the contents the reviewer expected?
+
+```mermaid
+flowchart TD
+    accTitle: What archive verification covers
+    accDescr: The verifier compares the file list, checks digests and parses structured files. A live recovery exercise remains separate.
+    A["Staged archive"] --> B["File list"]
+    A --> C["SHA-256 digests"]
+    A --> D["JSON and shell syntax"]
+    B --> E["All checks passed"]
+    C --> E
+    D --> E
+    E --> F["Archive ready for review"]
+    F -.->|Still untested| G["Restoration and failover"]
+```
 
 ### Comparing paths in both directions
 
